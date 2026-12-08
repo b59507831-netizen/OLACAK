@@ -8,7 +8,8 @@ cd "$(dirname "$0")/.."
 PKG_DIR=android/app/src/main/java/com/worldedit/aracikutusu3
 mkdir -p "$PKG_DIR"
 cp android-overlay/java/*.java "$PKG_DIR/"
-cp -r android-overlay/res/. android/app/src/main/res/
+# ikonlar isteğe bağlı: klasör yoksa varsayılan ikonla devam et
+if [ -d android-overlay/res ]; then cp -r android-overlay/res/. android/app/src/main/res/; fi
 
 python3 - <<'PY'
 import re
