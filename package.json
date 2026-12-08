@@ -1,0 +1,20 @@
+{
+  "name": "worldedit-arac-kutusu-3",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minecraft yapı dosyalarını (.nbt .schem .litematic .vox .obj) WorldEdit komutlarına çeviren Android uygulaması",
+  "scripts": {
+    "android:setup": "bash scripts/setup-android.sh",
+    "android:apk": "bash scripts/setup-android.sh && cd android && ./gradlew assembleDebug",
+    "serve": "npx http-server www -p 8080"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "three": "0.149.0",
+    "jspdf": "2.5.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
