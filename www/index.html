@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WorldEdit Araç Kutusu 3</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%2790%27 font-size=%2790%27%3E🧱%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<h1>WorldEdit Araç Kutusu 3 <small style="font-size:12px;opacity:.7">sürüm 10 · blok listesi güncel</small></h1>
+<canvas id="cv"></canvas><div id="st" class="m"></div><progress id="prg" max="1" value="0" hidden style="width:100%"></progress>
+<div class="row"><button id="vr">Görünümü sıfırla</button><span class="m">1 parmak: döndür · 2 parmak: yakınlaştır + kaydır · masaüstü: sağ tık/Shift = kaydır</span></div>
+<div id="tabs"><button data-t="tb">Bloklar</button><button data-t="tp" class="off">2D Pixel</button><button data-t="ts" class="off">3D Yapı / Model</button><button data-t="tc" class="off">Şekiller</button><button data-t="tw" class="off">Araçlar</button></div>
+
+<section id="tb">
+<div class="row"><input id="bn" placeholder="blok adı (örn. concrete_pink)"><input id="bc" type="color" value="#808080"><button id="ba">Ekle / Güncelle</button></div>
+<div class="m">Kayıtlar bu tarayıcıda saklanır. Eklediğin blok listenin en üstüne gelir ve aktif olur. Silme sadece senin tıklamanla olur. "Aktif" kapalı bloklar 2D'de kullanılmaz.</div>
+<div class="row"><input id="bq" placeholder="blok ara (örn. wool, pink, quartz)" style="flex:1"><span id="bcn" class="m"></span></div>
+<div class="box"><table id="bt"></table></div>
+<div class="row"><button id="bs">Eksik varsayılanları ekle</button><button id="be">Dışa aktar</button><button id="bi">İçe aktar (ekler)</button></div>
+<details style="margin:8px 0"><summary>Resimden renk al (damlalık)</summary><div class="row"><label class="b">Resim seç<input id="ef" type="file" accept="image/*" hidden></label><span id="eh" class="m"></span></div><canvas id="ec" hidden style="max-width:100%;border:1px solid var(--bd)"></canvas><div class="m">Oyundan aldığın ekran görüntüsüne dokun, renk yukarıdaki renk kutusuna gelir. Sonra blok adını yazıp "Ekle / Güncelle"ye bas. Aynı adı yazarsan mevcut bloğun rengi değişir.</div></details>
+<textarea id="bx" style="width:100%;height:60px;box-sizing:border-box" placeholder="Dışa aktarılan JSON burada görünür; içe aktarmak için yapıştır"></textarea>
+</section>
+
+<section id="tp" hidden>
+<div class="row"><label class="b">Resim seç<input id="pf" type="file" accept="image/*" hidden></label>
+<select id="pr"><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option></select>
+<select id="pd"><option value="w">Duvar (dikey)</option><option value="f">Zemin (yatay)</option></select>
+<button id="pg">Üret</button></div>
+<div class="m">Çözünürlük, resmin uzun kenarının blok sayısıdır. Renkler aşağıda işaretli (aktif) bloklara eşlenir.</div>
+<div class="row"><input id="pq" placeholder="kullanılacak blok ara (örn. wool, concrete, pink)" style="flex:1"></div>
+<div class="row"><button id="pq1">Görünenleri aç</button><button id="pq0">Görünenleri kapat</button><button id="pqo">Sadece görünenler açık kalsın</button></div>
+<div id="pqc" class="m"></div>
+<div class="box"><table id="pqt"></table></div>
+</section>
+
+<section id="ts" hidden>
+<div class="row"><label class="b">Dosya seç (.nbt .schem .litematic .vox .obj)<input id="nf" type="file" hidden></label><input id="ms" type="number" value="64" min="8" max="256" style="width:70px" title="OBJ uzun kenar (blok)"><button id="ng">Üret</button><button id="na">Hepsini otomatik yap</button><label><input type="checkbox" id="nfull" checked> Özel blok yoksa tam blok koy</label><label><input type="checkbox" id="nsh" checked> Silindir/kubbe tanı</label></div>
+<div class="row"><label class="b">Minecraft doku paketi seç (.jar / .zip)<input id="tpk" type="file" accept=".jar,.zip" hidden></label><button id="tpc">Dokuları sil</button><span id="tpi" class="m"></span></div>
+<div class="m">Blokların birebir Minecraft görünümü için oyunun sürüm dosyasını (.minecraft/versions/…/…jar) ya da bir doku paketini (resource pack .zip) seç. Dokular bu cihazda saklanır. Seçmezsen blokları adına ve rengine göre piksel doku olarak çizerim.</div>
+<div class="m">Kutudaki sayı sadece .obj için: modelin uzun kenarı kaç blok olsun. .obj yüzey olarak (içi boş) çevrilir, malzemelerine blok seçebilirsin. .vox renkleri en yakın bloğa eşlenir.</div>
+<div class="m">Her blok için "Otomatik" önce adına bakar (orange_wool → wool:orange gibi), olmazsa rengi en yakın bloğu seçer. İstersen "Seçim" düğmesine basıp arayarak başka blok seç ya da "Atla" de. Seçimlerin kaydedilir. Merdiven ve slab için Bloklar sekmesinde stair_ / slab_ ile başlayan kayıt gerekir.</div>
+<div class="box"><table id="nt"></table></div><datalist id="dl"></datalist>
+</section>
+
+<section id="tc" hidden>
+<div class="row"><select id="cs"><option value="cyl">cyl (dolu silindir)</option><option value="hcyl">hcyl (boş silindir)</option><option value="spr">spr (dolu küre)</option><option value="hspr">hspr (boş küre)</option><option value="do">do (dolu kubbe)</option><option value="hdo">hdo (boş kubbe)</option><option value="pyr">pyr (dolu piramit)</option><option value="hpyr">hpyr (boş piramit)</option><option value="cube">cube (dolu küp/kutu)</option><option value="hcube">hcube (boş küp/kutu)</option></select>
+<select id="ca"><option>y</option><option>x</option><option>z</option></select>
+<input id="ch" type="number" value="1" min="1" style="width:60px" title="yükseklik (sadece cyl/hcyl)">
+<input id="cr" type="number" value="10" min="1" style="width:60px" title="yarıçap">
+<input id="cb" list="dl" value="stone" placeholder="blok"></div>
+<div class="row">Konum x,y,z: <input id="cx" type="number" value="0" style="width:60px"><input id="cy" type="number" value="0" style="width:60px"><input id="cz" type="number" value="0" style="width:60px"><button id="cadd">Ekle</button><button id="cgen">Üret</button><button id="cclr">Temizle</button></div>
+<div class="m">Eksen: cyl/hcyl/pyr/hpyr için. Yükseklik: cyl/hcyl/pyr/hpyr/cube/hcube için (piramitte yükseklik kaç katman olacağını belirler, taban 2×yükseklik−1). Sayı: yarıçap; cube/hcube'de genişlik ve uzunluk. Sınırlar: cyl/hcyl 70, spr/hspr 10, do/hdo 20, pyr/hpyr/cube/hcube 60. Konum, /1 noktasına göre kaydırmadır. Önizleme yaklaşıktır.</div>
+<div id="cl" class="ch"></div>
+</section>
+
+<section id="tw" hidden>
+<div class="row"><select id="wc" style="flex:1;min-width:180px"></select><label>Ön ek <input id="wp" value="/" style="width:44px" title="Oyunda komutlar tek eğik çizgiyle çalışıyorsa / , çift ile çalışıyorsa // yaz"></label></div>
+<div id="wf" class="row"></div>
+<div id="wd" class="m"></div>
+<div class="row"><input id="wo" readonly style="flex:1;min-width:200px;font-family:monospace"><button id="wcp">Kopyala</button><button id="wad">Listeye ekle</button></div>
+<div class="row"><button id="wall">Listeyi kopyala</button><button id="wclr">Listeyi temizle</button></div>
+<textarea id="wl" rows="6" style="width:100%;font-family:monospace" placeholder="Eklediğin komutlar burada sıralanır; oyunda satır satır yapıştır."></textarea>
+<div class="m">Komutlar WorldEdit eklentisinden alındı. Kısa adlar (r, c, m, stk, fl, rot, spl…) worldedit_shortcommands'a göre. Alan seçimi için önce /1 ve /2 ile iki köşeyi işaretle. Blok alanlarında Bloklar sekmesindeki liste öneri olarak çıkar.</div>
+</section>
+
+<h2>Parçalar</h2><div class="row"><button id="pdf">Hepsini PDF indir</button><button id="txt">Hepsini .txt indir</button></div><div id="out"></div><div id="more" class="row"></div>
+<div id="pkm" hidden><div id="pkp"><div class="sp"><b id="pkt">Blok seç</b><button id="pkx">Kapat</button></div><input id="pkq" placeholder="ara… (örn. wool, pink, stone)" autocomplete="off"><div id="pkl"></div></div></div>
+<script src="lib/three.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/mcblock.js"></script>
+<script src="js/app.js"></script>
+<script src="js/tools.js"></script>
+</body></html>
